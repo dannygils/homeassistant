@@ -1,0 +1,29 @@
+alias: Wake Up Lights - Phone Alarm Trigger
+description: Turns on bedroom lights based on next phone alarm (morning only)
+triggers:
+  - value_template: >
+      {% set alarm = states('sensor.graphene_9_pro_next_alarm') %} {% if alarm
+      not in ['unknown', 'unavailable'] %}
+        {{ as_datetime(alarm) <= now() }}
+      {% else %}
+        false
+      {% endif %}
+    trigger: template
+conditions:
+  - condition: template
+    value_template: >
+      {% set alarm = states('sensor.graphene_9_pro_next_alarm') %} {% if alarm
+      not in ['unknown', 'unavailable'] %}
+        {% set hour = as_datetime(alarm).hour %}
+        {{ 4 <= hour < 11 }}
+      {% else %}
+        false
+      {% endif %}
+actions:
+  - data:
+      brightness_pct: 100
+      transition: 30
+    action: light.turn_on
+    target:
+      entity_id: light.bedroom_2
+mode: single
